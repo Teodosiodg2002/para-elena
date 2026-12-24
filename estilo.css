@@ -1,5 +1,7 @@
 /* Fondo pintado, y encima línea y color plano: lo que tiene contorno se toca. */
-:root { --tinta: #2b2352; --nieve: #fffdf2; --rojo: #c9303a; --rojo-s: #96202c; --hoja: #3f9a5c; --sol: #ffcd34; --linea: #3b2833; --u: 3.9px; --v: 8.4px; --aire: cubic-bezier(.17, .84, .3, 1); }
+:root { --tinta: #2b2352; --nieve: #fffdf2; --rojo: #c9303a; --rojo-s: #96202c; --hoja: #3f9a5c; --sol: #ffcd34; --linea: #3b2833; --u: 3.9px; --v: 8.4px; --aire: cubic-bezier(.17, .84, .3, 1);
+  /* contorno de subtítulo de anime: se lee sobre cualquier cuadro */
+  --filo: 1.7px 0 #241a3c, -1.7px 0 #241a3c, 0 1.7px #241a3c, 0 -1.7px #241a3c, 1.2px 1.2px #241a3c, -1.2px 1.2px #241a3c, 1.2px -1.2px #241a3c, -1.2px -1.2px #241a3c, 0 2px 7px #241a3c99; }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #17123c; }
@@ -8,11 +10,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 :focus-visible { outline: 3px solid var(--sol); outline-offset: 3px; border-radius: 8px; }
 #escenario { position: fixed; inset: 0; margin: auto; height: 100%; height: 100dvh; width: min(100vw, 62vh); overflow: hidden; background: linear-gradient(#1a66bd, #8ecbee 50%, #c6e7f2 57%, #66b548 60%, #2f7a42); touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #cuadro, #aire, #tablero, #dedo, #velo, #fin, #portada, .plano { position: absolute; inset: 0; width: 100%; height: 100%; }
-#cuadro { z-index: 0; } #tablero { z-index: 2; } #cabecera { z-index: 4; } #portada { z-index: 3; } #velo { z-index: 5; } #fin { z-index: 7; } #sub { z-index: 8; } #dedo { z-index: 9; touch-action: none; } #dedo:focus { outline: none; } #rotulo { z-index: 8; } #aire { z-index: 10; pointer-events: none; }
+#cuadro { z-index: 0; } #tablero { z-index: 2; } #cabecera { z-index: 4; } #portada { z-index: 3; } #velo { z-index: 5; } #fin { z-index: 7; } #sub { z-index: 8; } #dedo { z-index: 9; touch-action: none; } #dedo:focus { outline: none; } #rotulo { z-index: 8; } #aire { z-index: 1; pointer-events: none; } #guia { position: absolute; left: 0; top: 0; width: 200px; height: 200px; z-index: 10; pointer-events: none; will-change: transform; }
 
 /* Letras que llegan y se van con el viento */
 .letrero { font: 400 28px/1.18 'Potta One', 'Kiwi Maru', sans-serif; text-wrap: balance; text-shadow: 0 2px 0 #1b1f5a66, 0 0 20px #14205a88; }
-.letrero .p { display: inline-block; white-space: nowrap; }
+.letrero .renglon { display: block; } .varios .renglon { white-space: nowrap; } .letrero .p { display: inline-block; white-space: nowrap; }
 .letrero .l { display: inline-block; animation: llega .95s var(--aire) both; animation-delay: calc(var(--i) * 17ms); }
 .vuela .l { animation: seva .7s cubic-bezier(.5, 0, .8, .4) both; animation-delay: calc(var(--i) * 9ms); }
 @keyframes llega { from { opacity: 0; transform: translate(-74px, -36px) rotate(-55deg) scale(.6); } }
@@ -23,16 +25,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* Portada */
 #portada { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(calc(var(--v) * 5.5), calc(env(safe-area-inset-top) + 14px)) 18px calc(var(--v) * 2.6 + env(safe-area-inset-bottom)); }
-#titulo { font-size: clamp(33px, calc(var(--u) * 11), 52px); line-height: 1.12; text-align: center; max-width: 10.5em; }
+#titulo { width: 100%; font-size: clamp(30px, calc(var(--u) * 11), 50px); line-height: 1.12; text-align: center; }
 #regalo { width: min(calc(var(--u) * 60), calc(var(--v) * 30)); margin: auto auto 2px; position: relative; z-index: 1; animation: respira 3.4s ease-in-out infinite; transform-origin: 50% 94%; }
 #regalo svg { display: block; width: 100%; overflow: visible; }
 .lazo { transform-box: view-box; transform-origin: 130px 72px; animation: ondea 2.6s ease-in-out infinite; }
 @keyframes respira { 0%, 62%, 100% { transform: none; } 70% { transform: scale(1.05, .93); } 77% { transform: translateY(-14px) scale(.97, 1.05) rotate(-1.6deg); } 85% { transform: scale(1.04, .96); } }
 @keyframes ondea { 50% { transform: rotate(2.6deg) scale(1.02, .985); } }
-.etiqueta { position: relative; width: min(100%, 350px); padding: 16px 18px 18px; text-align: center; color: var(--linea); background: var(--nieve); border: 2.6px solid var(--linea); border-radius: 20px; transition: transform .7s cubic-bezier(.6, -.1, .8, .4), opacity .6s; }
+.etiqueta { position: relative; isolation: isolate; width: min(100%, 350px); padding: 36px 20px 20px; text-align: center; color: var(--linea); transition: transform .7s cubic-bezier(.6, -.1, .8, .4), opacity .6s; }
 .para { font: 400 25px/1.15 'Potta One', sans-serif; color: var(--rojo-s); }
 .de { margin-bottom: 6px; }
-.cuento { font-size: 15.5px; line-height: 1.42; margin-bottom: 13px; text-wrap: pretty; }
+.etiqueta .forma { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: -1; }
+.cuento { font-size: 15.5px; line-height: 1.4; margin-bottom: 5px; text-wrap: balance; } .cuento + .boton { margin-top: 8px; }
 .etiqueta .boton { width: 100%; }
 .desatado .etiqueta { transform: translateY(130%) rotate(5deg); opacity: 0; }
 .desatado #regalo { animation: none; will-change: transform; }
@@ -49,14 +52,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #capas .abierta { transform: rotate(-190deg) scale(0); } #capas .capullo { opacity: .92; }
 #capas .si .abierta { transform: none; } #capas .si .capullo { transform: scale(0); opacity: 0; }
 #pregunta { font-size: clamp(24px, calc(var(--u) * 7.1), 33px); }
-#ayuda { margin-top: 6px; font-size: 16.5px; line-height: 1.35; text-wrap: balance; text-shadow: 0 0 10px #101440cc, 0 1px 3px #10144099; opacity: 0; transition: opacity .6s .5s; }
+#ayuda { margin-top: 6px; font-size: 16.5px; line-height: 1.35; text-wrap: balance; text-shadow: var(--filo); opacity: 0; transition: opacity .6s .5s; }
 #ayuda.ve { opacity: 1; }
 .claro #cabecera { color: var(--tinta); } .claro #cabecera .letrero, .claro #ayuda { text-shadow: 0 0 14px #ffffffcc, 0 1px 0 #ffffff88; }
 
 /* Subtítulos de película */
-#sub { position: absolute; inset: auto 16px calc(var(--v) * 3 + env(safe-area-inset-bottom)); font-size: clamp(18px, calc(var(--u) * 5.1), 23px); line-height: 1.3; text-align: center; text-wrap: balance; color: #fffbe6; text-shadow: 0 0 3px #150f2c, 0 0 3px #150f2c, 0 0 5px #150f2c, 0 1px 14px #150f2ccc; opacity: 0; pointer-events: none; }
+#sub { position: absolute; inset: auto 16px calc(var(--v) * 3 + env(safe-area-inset-bottom)); font-size: clamp(18px, calc(var(--u) * 5.1), 23px); line-height: 1.3; text-align: center; text-wrap: balance; color: #fffbe6; text-shadow: var(--filo); opacity: 0; pointer-events: none; }
 #sub.ve { opacity: 1; animation: sub .3s ease-out; } @keyframes sub { from { opacity: 0; transform: translateY(5px); } }
-#rotulo { position: absolute; inset: auto 0 calc(var(--v) * 7 + env(safe-area-inset-bottom)); width: max-content; max-width: min(84%, 330px); margin: 0 auto; padding: 15px 24px 18px; text-align: center; font-size: clamp(22px, calc(var(--u) * 6.3), 29px); color: var(--linea); text-shadow: none; background: var(--nieve); border: 2.6px solid var(--linea); border-radius: 18px; pointer-events: none; transition: transform .6s cubic-bezier(.5, -.3, .8, .4), opacity .45s .1s; animation: cuelga .8s var(--aire) both; } #rotulo:empty { display: none; } #rotulo.vuela { transform: translateY(170%) rotate(-7deg); opacity: 0; } @keyframes cuelga { from { transform: translateY(150%) rotate(6deg); } }
+#rotulo { position: absolute; inset: auto 0 calc(var(--v) * 7 + env(safe-area-inset-bottom)); width: max-content; max-width: 93%; margin: 0 auto; padding: 14px 22px 17px; rotate: -1.2deg; text-align: center; font-size: clamp(17px, calc(var(--u) * 5.35), 25px); line-height: 1.3; color: var(--linea); text-shadow: none; background: var(--nieve); border: 2.6px solid var(--linea); border-radius: 18px; pointer-events: none; transition: transform .6s cubic-bezier(.5, -.3, .8, .4), opacity .45s .1s; animation: cuelga .8s var(--aire) both; } #rotulo:empty { display: none; } #rotulo.vuela { transform: translateY(170%) rotate(-7deg); opacity: 0; } @keyframes cuelga { from { transform: translateY(150%) rotate(6deg); } }
 #rotulo small { display: block; margin-top: 7px; font: 500 17px/1.35 'Kiwi Maru', serif; }
 
 #tablero > * { position: absolute; }
@@ -81,7 +84,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pareja { width: min(calc(var(--u) * 45), calc(var(--v) * 21.5)); transform: translate(-50%, -100%); animation: asoma .9s var(--aire) both var(--d); }
 @keyframes asoma { from { transform: translate(-50%, -60%) scale(.86); opacity: 0; } }
 .pareja svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 3px 0 #1c4a2c55); transform-origin: 50% 100%; animation: planta 3.2s ease-in-out infinite var(--d); } @keyframes planta { 50% { transform: rotate(1.3deg) scale(1.012, .985); } }
-.pareja b { display: block; width: max-content; max-width: 94%; text-wrap: balance; margin: -2px auto 0; padding: 4px 12px 5px; font-weight: 500; font-size: 14.5px; line-height: 1.2; color: var(--linea); background: var(--nieve); border: 2.2px solid var(--linea); border-radius: 10px; position: relative; left: 50%; transform: translateX(-50%); }
+.pareja b { display: block; width: max-content; max-width: 150px; text-wrap: balance; margin: -2px auto 0; padding: 4px 11px 5px; font-weight: 500; font-size: 14.5px; line-height: 1.2; color: var(--linea); background: var(--nieve); border: 2.2px solid var(--linea); border-radius: 10px; position: relative; left: 50%; transform: translateX(-50%); }
 .pareja.fuera { transition: transform .55s cubic-bezier(.5, -.6, .8, .5), opacity .5s .1s; transform: translate(-50%, 10%) rotate(9deg) scale(.7); opacity: 0; pointer-events: none; animation: none; }
 .pareja.si { transition: left .9s var(--aire), top .9s var(--aire), transform .9s var(--aire); left: 50% !important; top: 84% !important; transform-origin: 50% 100%; transform: translate(-50%, -100%) scale(1.42); animation: none; } .pareja.si svg { animation: salta .56s ease-in-out infinite; } @keyframes salta { 0%, 100% { transform: scale(1.03, .96); } 50% { transform: translateY(-13px) scale(.98, 1.03); } }
 
@@ -101,7 +104,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* 4. Alergias */
 .cosa { transform: translate(-50%, -50%); width: min(calc(var(--u) * 29), calc(var(--v) * 15)); animation: brota .8s cubic-bezier(.3, 1.6, .5, 1) both var(--d); } @keyframes brota { from { transform: translate(-50%, -50%) scale(0) rotate(-40deg); } }
 .cosa > div { animation: flota var(--p) ease-in-out infinite alternate; } @keyframes flota { from { transform: translate(-7px, 8px) rotate(-5deg); } to { transform: translate(8px, -9px) rotate(5deg); } }
-.cosa svg { display: block; width: 100%; max-height: calc(var(--v) * 17); overflow: visible; } .cosa b { display: block; margin-top: 2px; text-align: center; font: 400 17px/1.1 'Potta One', sans-serif; text-shadow: 0 0 3px #0c2a22, 0 0 3px #0c2a22, 0 0 6px #0c2a22, 0 0 6px #0c2a22; }
+.cosa svg { display: block; width: 100%; max-height: calc(var(--v) * 17); overflow: visible; } .cosa b { display: block; margin-top: 2px; text-align: center; font: 400 17px/1.1 'Potta One', sans-serif; text-shadow: var(--filo); }
 .cosa.lejos { transition: transform .85s cubic-bezier(.2, .5, .5, 1), opacity .3s .5s; transform: translate(calc(-50% + var(--lx)), calc(-50% + var(--ly))) rotate(900deg) scale(.5); opacity: 0; pointer-events: none; animation: none; }
 .cosa.conmigo { transition: left 1.2s var(--aire), top 1.2s var(--aire), width 1.2s var(--aire); animation: none; } .cosa.conmigo b { opacity: 0; transition: opacity .3s; } .cosa.conmigo svg { max-height: none; }
 .elena { left: 50%; top: 90%; width: min(calc(var(--u) * 31), calc(var(--v) * 16.5)); transform: translate(-50%, -100%); transition: left 1.2s var(--aire); } .elena svg { display: block; width: 100%; overflow: visible; }
@@ -123,15 +126,20 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .molino { animation: despliega 1.6s cubic-bezier(.3, 1.4, .5, 1) both; } .molino svg { display: block; width: 100%; overflow: visible; transform-origin: 50% 50%; animation: gira 13s linear infinite; } @keyframes gira { to { transform: rotate(360deg); } } @keyframes despliega { from { transform: scale(0) rotate(-120deg); } }
 .dos svg { display: block; width: 100%; overflow: visible; } .dos { animation: llegan 1.6s var(--aire) both .5s; } @keyframes llegan { from { transform: translate(-70px, 26px); opacity: 0; } } .dos .apoya { transform-box: view-box; transform-origin: 65px 96px; animation: apoya 7s ease-in-out infinite 2s; } @keyframes apoya { 0%, 100% { transform: translate(65px, 60px); } 30%, 80% { transform: translate(59px, 62px) rotate(-10deg); } }
 #velo { background: linear-gradient(#1c1547, #241a55 60%, #2f2064); opacity: var(--velo, 0); pointer-events: none; }
-.final #aire { z-index: 6; }
+.final #aire, .final #guia { z-index: 6; }
 #fin { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: none; text-align: center; font-size: 18px; } #fin::-webkit-scrollbar { display: none; }
 #fin section { padding: 0 24px calc(var(--v) * 11); } #fin section > p { max-width: 20em; margin-inline: auto; text-wrap: balance; }
-#fin .cartel { height: 100%; padding: max(calc(var(--v) * 7), calc(env(safe-area-inset-top) + 20px)) 20px 0; position: relative; } #destino { font-size: clamp(38px, calc(var(--u) * 12.6), 60px); line-height: 1.08; } #destino .l { animation-duration: 1.3s; animation-delay: calc(var(--i) * 45ms + .3s); }
-.fechas { margin-top: 12px !important; font-size: clamp(18px, calc(var(--u) * 5), 22px); text-shadow: 0 0 12px #2b1a5acc, 0 1px 3px #2b1a5a99; animation: sub 1s both 1.7s; }
-.baja { position: absolute; left: 0; right: 0; bottom: calc(var(--v) * 3.4 + env(safe-area-inset-bottom)); text-shadow: 0 0 4px #150f2c, 0 0 10px #150f2c; animation: sub 1s both 3.4s, bajab 2s ease-in-out infinite 4s; } .baja::after { content: ''; display: block; width: 13px; height: 13px; margin: 3px auto 0; border: solid currentColor; border-width: 0 3px 3px 0; rotate: 45deg; } @keyframes bajab { 50% { translate: 0 7px; } }
-#fin h3 { font: 400 30px/1.18 'Potta One', sans-serif; margin-bottom: 8px; text-wrap: balance; }
-.billete { position: relative; margin: 20px auto 22px !important; padding: 27px 12px 30px; color: var(--rojo-s); background: var(--nieve); border: 2.6px solid var(--linea); border-radius: 14px; } .billete b { font: 400 clamp(30px, calc(var(--u) * 9.4), 43px)/1 'Potta One', sans-serif; -webkit-user-select: text; user-select: text; } .billete::before, .billete::after { content: ''; position: absolute; top: 50%; width: 24px; height: 24px; margin-top: -12px; background: #231a53; border: 2.6px solid var(--linea); border-radius: 50%; clip-path: inset(-3px -3px -3px 50%); left: -14px; } .billete::after { left: auto; right: -14px; clip-path: inset(-3px 50% -3px -3px); }
+#fin .cartel { height: 100%; padding: max(calc(var(--v) * 7), calc(env(safe-area-inset-top) + 20px)) 20px 0; position: relative; } #destino { font-size: clamp(32px, calc(var(--u) * 9.8), 47px); line-height: 1.06; } #destino .renglon:first-child { font-size: 2.05em; line-height: .98; } #destino .l { animation-duration: 1.3s; animation-delay: calc(var(--i) * 45ms + .3s); }
+.fechas { margin-top: 12px !important; font-size: clamp(18px, calc(var(--u) * 5), 22px); text-shadow: var(--filo); animation: sub 1s both 1.7s; }
+.baja { position: absolute; left: 0; right: 0; bottom: calc(var(--v) * 3.4 + env(safe-area-inset-bottom)); text-shadow: var(--filo); animation: sub 1s both 3.4s, bajab 2s ease-in-out infinite 4s; } .baja::after { content: ''; display: block; width: 13px; height: 13px; margin: 3px auto 0; border: solid currentColor; border-width: 0 3px 3px 0; rotate: 45deg; filter: drop-shadow(1px 1px 1px #241a3c) drop-shadow(-1px -1px 1px #241a3c); } @keyframes bajab { 50% { translate: 0 7px; } }
+#fin h3 { font: 400 min(30px, calc(var(--u) * 7.5))/1.18 'Potta One', sans-serif; margin-bottom: 8px; text-wrap: balance; }
+.billete { position: relative; margin: 20px auto 22px !important; padding: 27px 12px 30px; color: var(--rojo-s); background: var(--nieve); border: 2.6px solid var(--linea); border-radius: 14px; } .billete b { font: 400 clamp(30px, calc(var(--u) * 9.4), 43px)/1 'Potta One', sans-serif; -webkit-user-select: text; user-select: text; }
+/* El 7 de Potta One es el japonés y no se reconoce: este está dibujado a juego */
+.siete { color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 101 141'%3E%3Cpath fill='%2396202c' d='M9 5C28 10 62 9 88 4Q99 3 98 15C95 34 78 60 68 88C62 104 60 116 57 129Q53 139 40 136Q28 133 31 119C37 92 52 64 66 38C48 42 30 43 13 41Q3 40 3 22Q3 5 9 5Z'/%3E%3C/svg%3E") 50% 52% / auto .7em no-repeat; } .billete::before, .billete::after { content: ''; position: absolute; top: 50%; width: 24px; height: 24px; margin-top: -12px; background: #231a53; border: 2.6px solid var(--linea); border-radius: 50%; clip-path: inset(-3px -3px -3px 50%); left: -14px; } .billete::after { left: auto; right: -14px; clip-path: inset(-3px 50% -3px -3px); }
 #tiras { list-style: none; margin: 20px auto; display: grid; gap: 12px; max-width: 380px; } #tiras li { position: relative; height: 108px; border: 2.6px solid var(--linea); border-radius: 12px; background-color: #ffbd8c; background-repeat: no-repeat; overflow: hidden; } #tiras svg { position: absolute; overflow: visible; } #tiras path { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 420; stroke-dashoffset: 420; vector-effect: non-scaling-stroke; } #tiras path + path { stroke: var(--rojo); stroke-width: 3.6; } #tiras .ve path { transition: stroke-dashoffset 1.3s ease-in-out .35s; stroke-dashoffset: 0; }
-.firma { font: 400 24px/1 'Potta One', sans-serif; margin: 0 auto 34px !important; } #cuenta { margin-bottom: 26px !important; } #fin .despedida { padding-bottom: calc(var(--v) * 6 + env(safe-area-inset-bottom)); }
+.firma { font: 400 24px/1 'Potta One', sans-serif; margin: 0 auto 34px !important; } #cuenta { margin-bottom: 26px !important; } #cuenta span { display: block; text-wrap: balance; } #fin .despedida { padding-bottom: calc(var(--v) * 6 + env(safe-area-inset-bottom)); }
 
+@media (max-width: 500px) { #escenario { width: 100vw; } }
+/* iPhone SE y móviles cortos, con las barras del navegador puestas */
+@media (max-height: 620px) { #portada { padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: 8px; } #titulo { font-size: clamp(27px, calc(var(--u) * 9.4), 42px); } #regalo { width: calc(var(--v) * 27); } .etiqueta { padding: 33px 18px 14px; } .para { font-size: 22px; } .de { margin-bottom: 2px; line-height: 1.25; } .cuento { font-size: 14.5px; line-height: 1.28; margin-bottom: 4px; } .etiqueta .boton { min-height: 48px; padding-block: 7px 10px; } .baja { font-size: 0; } }
 @media (prefers-reduced-motion: reduce) { .letrero .l, .vuela .l { animation-duration: .3s; animation-delay: 0s; animation-name: sub; } .vuela .l { animation-direction: reverse; } .sacude, #regalo, .lazo, .farol .cuelga, .pareja svg, .cosa > div, .aguanta.pulsa { animation: none; } .molino svg { animation-duration: 60s; } }

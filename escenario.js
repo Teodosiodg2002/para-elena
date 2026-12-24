@@ -39,7 +39,7 @@ const Escenario = (() => {
     S.viento *= Math.exp(-dt * .9);
     const m = Math.min((1 - S.cub[0]) / 2, .014), k = Math.min(1, dt * 2.2), tx = Math.sin(S.t * .23) * .45 + S.mira[0] * .55, ty = Math.cos(S.t * .19) * .4 + S.mira[1] * .4;
     S.cam[0] += (tx * m - S.cam[0]) * k; S.cam[1] += (ty * .006 - S.cam[1]) * k;
-    for (const f of alPintar) f(dt, S.t);
+    const seg = Math.min(.3, real / 1000 || .016); for (const f of alPintar) f(dt, S.t, seg); // seg: tiempo real, para que lo que dura unos segundos los dure también en un móvil lento
     pinta();
     if (gl && !salta && document.visibilityState === 'visible') vigila(real); salta = false;
     requestAnimationFrame(bucle);
@@ -159,10 +159,11 @@ const Escenario = (() => {
 
   // ───── Sin WebGL: las mismas escenas, sin viento, y el papel baja como un telón
   function sencillo() {
-    c.remove(); const mk = z => { const d = document.createElement('div'); d.className = 'plano'; d.style.zIndex = z; caja.prepend(d); return d; }, A = mk(2), B = mk(0), hielo = document.createElement('canvas'); hielo.className = 'plano'; hielo.width = 540; hielo.height = 1080; caja.prepend(hielo);
+    c.remove(); const pila = document.createElement('div'); pila.className = 'plano'; pila.style.cssText = 'z-index:0;isolation:isolate'; caja.prepend(pila);
+    const mk = z => { const d = document.createElement('div'); d.className = 'plano'; d.style.zIndex = z; pila.append(d); return d; }, A = mk(2), B = mk(0), hielo = document.createElement('canvas'); hielo.className = 'plano'; hielo.width = 540; hielo.height = 1080; pila.append(hielo);
     const hx = hielo.getContext('2d'), quita = document.createElement('canvas'), flor = new Image(); quita.width = 128; quita.height = 256; flor.onload = () => { S.rascNuevo = true; }; flor.src = 'img/escarcha.webp'; const color = hx.createLinearGradient(0, 0, 0, 1080); color.addColorStop(0, '#7f78cf'); color.addColorStop(.48, '#c3aee0'); color.addColorStop(1, '#93a5b8');
-    const fondo = (d, k) => { if (d.k === k) return; d.k = k; d.style.background = !k ? 'none' : k === 'vega' ? 'url(img/vega-orilla.webp) 0 100%/200% auto no-repeat,url(img/vega-lejos.webp) 0 96%/200% auto no-repeat,url(img/vega-cielo.webp) center/cover' : `url(img/${k}.webp) 50% 60%/cover`; };
+    const fondo = (d, k) => { if (d.k === k) return; d.k = k; d.style.background = k ? `url(img/${k}.webp) 50% 60%/cover` : 'none'; };
     pinta = () => { fondo(A, S.a); fondo(B, S.b); A.style.clipPath = S.b ? `inset(${Math.min(1, S.punta) * 100}% 0 0 0)` : 'none'; const h = Math.max(S.hielo, S.hieloB); hielo.style.display = h ? '' : 'none'; hielo.style.zIndex = S.hieloB ? 1 : 3; hielo.style.opacity = h; if (S.rascNuevo && h) { S.rascNuevo = false; const d = rx.getImageData(0, 0, 128, 256), q = d.data; for (let i = 0; i < q.length; i += 4) q[i + 3] = Math.min(255, q[i] * 1.6); quita.getContext('2d').putImageData(d, 0, 0); hx.globalCompositeOperation = 'source-over'; hx.fillStyle = color; hx.fillRect(0, 0, 540, 1080); if (flor.naturalWidth) { hx.globalCompositeOperation = 'screen'; hx.globalAlpha = .88; hx.drawImage(flor, 0, 0, 540, 1080); hx.globalAlpha = 1; } hx.globalCompositeOperation = 'destination-out'; hx.drawImage(quita, 0, 0, 540, 1080); } };
-    return { carga: k => k === 'vega' ? Promise.all(['cielo', 'lejos', 'orilla'].map(q => imagen(`img/vega-${q}.webp`))) : imagen(`img/${k}.webp`), olvida() {}, gl: false };
+    return { carga: k => imagen(`img/${k}.webp`), olvida() {}, gl: false };
   }
 })();

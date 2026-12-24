@@ -1,15 +1,15 @@
 // El juego: cinco capas, una por pregunta. Para cambiar textos basta con tocar este bloque.
 const HISTORIA = ['La cerveza a la que me invitaste', 'Nochevieja', 'El primer beso', 'Un día de playa', 'El 19 de diciembre']; // en orden
 const CAPAS = [
-  { fondo: 'noche', pregunta: 'Pon nuestra historia en orden', ayuda: 'Toca los farolillos, del primero al último.', juega: historia, rasga: 'Primera capa. Rásgala.' },
-  { fondo: 'girasoles', pregunta: 'Carnaval de Cádiz. ¿De qué íbamos?', juega: disfraz, rasga: 'Segunda capa. Rásgala.' },
-  { fondo: 'vega', pregunta: 'Metro de Granada, después de una comilona', ayuda: 'Mantén pulsado y aguanta hasta la parada.', juega: trayecto, rasga: 'Tercera capa. Rásgala.' },
-  { fondo: 'bosque', pregunta: 'Tienes alergia a todo', ayuda: 'Toca lo único que no te la da.', juega: alergia, rasga: 'Cuarta capa. Rásgala.' },
-  { fondo: 'cruce', pregunta: '¿Qué hacemos del 2 al 4 de enero?', ayuda: 'Por una vez, elige tú.', juega: elige, rasga: 'Quinta capa. Rásgala.', claro: true },
+  { fondo: 'noche', pregunta: 'Pon nuestra historia en orden', ayuda: 'Toca los farolillos, del primero al último.', juega: historia, rasga: 'Primera capa.\nRásgala.' },
+  { fondo: 'girasoles', pregunta: 'Carnaval de Cádiz. ¿De qué íbamos?', juega: disfraz, rasga: 'Segunda capa.\nRásgala.' },
+  { fondo: 'vega', pregunta: 'Metro de Granada,\ndespués de una comilona', ayuda: 'Mantén pulsado y aguanta hasta la parada.', juega: trayecto, rasga: 'Tercera capa.\nRásgala.' },
+  { fondo: 'bosque', pregunta: 'Tienes alergia a todo', ayuda: 'Toca lo único que no te la da.', juega: alergia, rasga: 'Cuarta capa.\nRásgala.' },
+  { fondo: 'cruce', pregunta: '¿Qué hacemos del 2 al 4 de enero?', ayuda: 'Por una vez, elige tú.', juega: elige, rasga: 'Quinta capa.\nRásgala.', claro: true },
 ];
 const SALIDA = new Date(2027, 0, 2);
-// Dónde se esconde el pueblo en cada cuadro: x, y y ancho sobre la imagen original
-const PISTAS = [['noche', 226, 1268, 300, 1080], ['girasoles', 790, 1128, 210, 1080], ['vega-lejos', 1650, 462, 330, 2160], ['bosque', 480, 1156, 250, 1080], ['cruce', 372, 1048, 440, 1080]];
+// Dónde se esconde el pueblo en cada cuadro: x, y y ancho sobre la imagen original, y las medidas de esta
+const PISTAS = [['noche', 226, 1268, 300, 1080], ['girasoles', 790, 1128, 210, 1080], ['tira-vega', 334, 248, 250, 1080, 460], ['bosque', 480, 1156, 250, 1080], ['cruce', 372, 1048, 440, 1080]];
 
 const parar = []; // lo que cada capa deja en marcha y hay que apagar al irse
 const $ = s => document.querySelector(s), esc = $('#escenario'), tab = $('#tablero'), S = Escenario.S;
@@ -22,7 +22,16 @@ const donde = e => { const r = esc.getBoundingClientRect(); return [(e.clientX -
 const bajo = () => { const q = $('#ayuda.ve') || $('#pregunta'); return (q.getBoundingClientRect().bottom - esc.getBoundingClientRect().top) / S.h * 100; }; // dónde acaba el texto, en %
 const suave = t => t * t * (3 - 2 * t);
 
-function letras(e, texto) { let i = 0; e.classList.remove('vuela'); e.setAttribute('aria-label', texto); e.innerHTML = texto.split(' ').map(p => `<span class="p" aria-hidden="true">${[...p].map(l => `<span class="l" style="--i:${i++}">${l}</span>`).join('')}</span>`).join(' '); }
+function letras(e, texto) { let i = 0; e.classList.remove('vuela'); e.setAttribute('aria-label', texto.replaceAll('\n', ' ')); e.innerHTML = texto.split('\n').map(r => `<span class="renglon" aria-hidden="true">${r.split(' ').map(p => `<span class="p">${[...p].map(l => `<span class="l" style="--i:${i++}">${l}</span>`).join('')}</span>`).join(' ')}</span>`).join(' ');
+  ajusta(e);
+}
+// Con varios renglones no se parte ninguno: si alguno no cabe, encoge la letra
+function ajusta(e) {
+  const R_ = [...e.children]; e.style.fontSize = ''; e.classList.toggle('varios', R_.length > 1); if (R_.length < 2) return;
+  const c = getComputedStyle(e), hueco = e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), ancho = Math.max(...R_.map(r => r.lastElementChild.offsetLeft + r.lastElementChild.offsetWidth - r.firstElementChild.offsetLeft)); if (ancho > hueco) e.style.fontSize = parseFloat(c.fontSize) * hueco / ancho * .985 + 'px';
+}
+const reajusta = () => document.querySelectorAll('.varios').forEach(ajusta); addEventListener('resize', reajusta); document.fonts?.ready.then(reajusta);
+const letraLista = () => Promise.race([Promise.all(['400 30px "Potta One"', '500 16px "Kiwi Maru"'].map(f => document.fonts.load(f, '¿Qué?'))), espera(2500)]).catch(() => {}); // sin la letra buena no se puede medir
 const vuelan = e => e.classList.add('vuela');
 let reloj; function sub(t, ms = 0) { const e = $('#sub'); clearTimeout(reloj); e.classList.remove('ve'); if (t) { void e.offsetWidth; e.textContent = t; e.classList.add('ve'); } if (ms) reloj = setTimeout(() => sub(''), ms); }
 Escenario.alPintar.add(() => { tab.style.transform = `translate3d(${(-S.cam[0] / S.cub[0] * S.w).toFixed(2)}px, ${(-S.cam[1] / S.cub[1] * S.h).toFixed(2)}px, 0)`; });
@@ -30,8 +39,14 @@ addEventListener('contextmenu', e => e.preventDefault());
 $('#dedo').addEventListener('touchstart', e => e.preventDefault(), { passive: false }); // sin lupa ni selección en iPhone
 
 // ───── Portada: se desata el lazo y nos metemos dentro del papel
+function etiqueta() {
+  const e = $('.etiqueta'), w = e.offsetWidth, h = e.offsetHeight, m = w / 2, a = 1.3, c = 42, y = 30, r = 18; if (!w) return;
+  e.querySelector('.forma').innerHTML = P(`M${m - 3} 19C${m - 26} -2 ${m - 6} -22 ${m - 12} -62M${m + 3} 19C${m + 20} 0 ${m + 2} -24 ${m + 4} -62`, 'none', 5) + L(`M${m - 3} 19C${m - 26} -2 ${m - 6} -22 ${m - 12} -62M${m + 3} 19C${m + 20} 0 ${m + 2} -24 ${m + 4} -62`, '#fff3d6', 2.2)
+    + `<path fill-rule="evenodd" fill="#fffdf2" stroke="#3b2833" stroke-width="2.6" stroke-linejoin="round" d="M${c} ${a}H${w - c}L${w - a} ${y}V${h - r}Q${w - a} ${h - a} ${w - r} ${h - a}H${r}Q${a} ${h - a} ${a} ${h - r}V${y}ZM${m - 6.5} 20a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z"/><circle cx="${m}" cy="20" r="9.6" fill="none" stroke="#c9303a" stroke-width="4.4"/><circle cx="${m}" cy="20" r="12.4" fill="none" stroke="#3b2833" stroke-width="1.8"/>`
+    + P(`M${m - 3} 19C${m - 10} 12 ${m - 15} 8 ${m - 16.5} 2M${m + 3} 19C${m + 9} 13 ${m + 12} 8 ${m + 12.5} 2`, 'none', 5) + L(`M${m - 3} 20C${m - 10} 12 ${m - 15} 8 ${m - 16.5} 1M${m + 3} 20C${m + 9} 13 ${m + 12} 8 ${m + 12.5} 1`, '#fff3d6', 2.2);
+}
 function portada() {
-  S.a = 'pradera'; Aire.ambiente('pradera'); Aire.guia.ve(.82, .44, .8, 'feliz'); $('#portada').hidden = false; $('#regalo').innerHTML = regalo(); letras($('#titulo'), 'Este regalo se abre acertando');
+  S.a = 'pradera'; Aire.ambiente('pradera'); Aire.guia.ve(.82, .44, .8, 'feliz'); $('#portada').hidden = false; $('#regalo').innerHTML = regalo(); etiqueta(); new ResizeObserver(etiqueta).observe($('.etiqueta')); letras($('#titulo'), 'Este regalo\nse abre acertando');
   return new Promise(ok => {
     let va = false; const abre = async () => {
       if (va) return; va = true; $('#empezar').disabled = $('#regalo').disabled = true; vuelan($('#titulo')); $('#portada').classList.add('desatado'); Aire.sopla(1.1); vibra(15);
@@ -48,7 +63,7 @@ function portada() {
 // ───── Rasgar: el corte sigue al dedo, y al llegar abajo las dos mitades salen volando
 async function desenvuelve(texto, siguiente) {
   await Escenario.carga(siguiente); const antes = S.a, d = $('#dedo'), rot = $('#rotulo');
-  Object.assign(S, { b: siguiente, punta: 0, abre: 0, hieloB: siguiente === 'vejer' ? 1 : 0 }); letras(rot, texto); d.hidden = false; d.setAttribute('aria-label', texto); d.focus({ preventScroll: true }); Aire.guia.rasga();
+  Object.assign(S, { b: siguiente, punta: 0, abre: 0, hieloB: siguiente === 'vejer' ? 1 : 0 }); letras(rot, texto); d.hidden = false; d.setAttribute('aria-label', texto.replaceAll('\n', ' ')); d.focus({ preventScroll: true }); Aire.guia.rasga();
   await new Promise(ok => {
     let abajo = false, toca = false, px = .5, py = 0, cx = .5, hecho = false, vuelo = 0, tic = 0;
     const empieza = () => { if (toca) return; toca = true; cx = px; Aire.guia.oculta(); Aire.guia.ve(1.3, .1); vuelan(rot); sub(''); };
@@ -56,7 +71,7 @@ async function desenvuelve(texto, siguiente) {
     d.onpointermove = e => { if (abajo) [px, py] = donde(e); };
     d.onpointerup = d.onpointercancel = () => { abajo = false; if (S.punta > .4 || py > .55) hecho = true; };
     d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); empieza(); hecho = true; } };
-    const paso = dt => {
+    const paso = (_, t, dt) => {
       const meta = hecho ? 1.35 : abajo ? py : S.punta;
       if (meta > S.punta + .0005) {
         if (hecho) px += Math.sin(S.punta * 9) * dt * .22;
@@ -115,7 +130,7 @@ async function trayecto() {
   bot.onpointerdown = e => { e.preventDefault(); try { bot.setPointerCapture(e.pointerId); } catch { /* puntero ya suelto */ } empieza(); }; bot.onpointerup = bot.onpointercancel = bot.onlostpointercapture = suelta;
   bot.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   bot.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); empieza(); } }; bot.onkeyup = suelta; bot.onblur = suelta;
-  const paso = (dt, t) => {
+  const paso = (_, t, dt) => {
     S.vega = Math.min(1, S.vega + dt * 1.6); castigo = Math.max(0, castigo - dt); const antes = p;
     if (pulsa) { v += (1 - v) * Math.min(1, dt * 2.4); p = Math.min(1, p + v * dt / DUR); } else if (p < 1) { v += ((castigo > 0 ? 0 : p > 0 ? -5 : 0) - v) * Math.min(1, dt * 6); p = Math.max(0, p + v * dt / DUR); if (!p) v = 0; } else v *= Math.exp(-dt * 3);
     S.desp = suave(p) * .35 + p * .65; const dd = p - antes; dist += dd * 34;
@@ -164,14 +179,14 @@ async function elige() {
 
 // ───── La última capa no se rasga: se rasca
 async function rasca() {
-  await Escenario.carga('vejer'); Object.assign(S, { a: 'vejer', b: null, hielo: 1 }); Escenario.limpiaRasca(); Aire.ambiente('hielo'); esc.classList.add('claro'); const d = $('#dedo'), rot = $('#rotulo'); letras(rot, 'Las otras se rasgaban. Esta se rasca.'); rot.insertAdjacentHTML('beforeend', '<small>Por una vez, tienes permiso.</small>'); d.hidden = false; d.setAttribute('aria-label', 'Rasca la escarcha'); Aire.guia.luz(.5); Aire.guia.frota();
+  await Escenario.carga('vejer'); Object.assign(S, { a: 'vejer', b: null, hielo: 1 }); Escenario.limpiaRasca(); Aire.ambiente('hielo'); esc.classList.add('claro'); const d = $('#dedo'), rot = $('#rotulo'); letras(rot, 'Las otras se rasgaban.\nEsta se rasca.'); rot.insertAdjacentHTML('beforeend', '<small>Por una vez, tienes permiso.</small>'); d.hidden = false; d.setAttribute('aria-label', 'Rasca la escarcha'); Aire.guia.luz(.5); Aire.guia.frota();
   await new Promise(ok => {
     let u = null, toca = false, mira = 0, listo = false; const fin = () => { if (!listo) { listo = true; ok(); } };
     const da = e => { const [x, y] = donde(e); if (!toca) { toca = true; Aire.guia.oculta(); Aire.guia.ve(1.3, .1); vuelan(rot); setTimeout(() => { rot.textContent = ''; }, 900); } Escenario.frota(u ? u[0] : x, u ? u[1] : y, x, y, .2); if (Math.random() < .5) Aire.rafaga(1, ['hielo'], x * S.w, y * S.h, .6); if (++mira % 9 === 0) { vibra(4); if (Escenario.rascado() > .46) fin(); } u = [x, y]; };
     d.onpointerdown = e => { try { d.setPointerCapture(e.pointerId); } catch { /* puntero ya suelto */ } u = null; da(e); }; d.onpointermove = e => { if (u) da(e); }; d.onpointerup = d.onpointercancel = () => { u = null; if (Escenario.rascado() > .4) fin(); }; d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vuelan(rot); fin(); } };
   });
   d.hidden = true; d.onpointerdown = d.onpointermove = d.onpointerup = d.onpointercancel = d.onkeydown = null; rot.textContent = ''; esc.classList.remove('claro'); vibra([20, 50, 60]); Aire.sopla(1.2); Aire.rafaga(40, ['hielo', 'mor', 'sol'], S.w / 2, S.h / 2, 1.8);
-  await new Promise(ok => { const baja = dt => { S.hielo = Math.max(0, S.hielo - dt / 1.5); if (S.hielo <= 0) { Escenario.alPintar.delete(baja); ok(); } }; Escenario.alPintar.add(baja); });
+  await new Promise(ok => { const baja = (_, t, dt) => { S.hielo = Math.max(0, S.hielo - dt / 1.5); if (S.hielo <= 0) { Escenario.alPintar.delete(baja); ok(); } }; Escenario.alPintar.add(baja); });
 }
 
 // ───── Vejer
@@ -179,18 +194,19 @@ function final() {
   Object.assign(S, { a: 'vejer', b: null, hielo: 0 }); esc.classList.remove('claro'); esc.classList.add('final'); Aire.ambiente('vejer'); Aire.guia.luz(.9); Aire.guia.ve(.17, .43, .78, 'feliz'); setTimeout(() => Aire.medusas(24), 900); $('#cabecera').hidden = true; tab.className = ''; tab.innerHTML = '';
   const m = el('div', 'molino', aspas()), dos = el('div', 'dos', deEspaldas()); tab.append(m, dos);
   const coloca = () => { const e = S.e, r = 372 * e, [x, y] = Escenario.aPantalla(845, 1180), a = 430 * e, [u, w] = Escenario.aPantalla(395, 1950); m.style.cssText = `width:${r}px;left:${x - r / 2}px;top:${y - r / 2}px`; dos.style.cssText = `width:${a}px;left:${u - a / 2}px;top:${w - a * .92}px`; }; coloca(); addEventListener('resize', () => { coloca(); tiras(); });
-  const fin = $('#fin'); fin.hidden = false; letras($('#destino'), 'Vejer de la Frontera'); fin.onscroll = () => { const v = Math.min(.95, Math.max(0, fin.scrollTop / S.h - .12) * 1.5); esc.style.setProperty('--velo', v); $('#aire').style.opacity = 1 - v * .72; };
-  const hoy = new Date(); hoy.setHours(0, 0, 0, 0); const n = Math.round((SALIDA - hoy) / 864e5), num = ['', 'un día', 'dos días', 'tres días', 'cuatro días', 'cinco días', 'seis días', 'siete días', 'ocho días', 'nueve días', 'diez días']; $('#cuenta').textContent = 'Del primer día al primer beso tardamos casi nueve meses. ' + (n > 0 ? `Esta vez solo hay que esperar ${num[n] || n + ' días'}.` : 'Esta vez ya no hay que esperar.');
+  const fin = $('#fin'); fin.hidden = false; letras($('#destino'), 'Vejer\nde la Frontera'); fin.onscroll = () => { const v = Math.min(.95, Math.max(0, fin.scrollTop / S.h - .12) * 1.5); esc.style.setProperty('--velo', v); $('#aire').style.opacity = 1 - v * .72; $('#guia').style.opacity = Math.max(0, 1 - v * 1.4); };
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0); const n = Math.round((SALIDA - hoy) / 864e5), num = ['', 'un día', 'dos días', 'tres días', 'cuatro días', 'cinco días', 'seis días', 'siete días', 'ocho días', 'nueve días', 'diez días']; $('#cuenta').innerHTML = '<span>Del primer día al primer beso tardamos casi nueve meses.</span> <span>' + (n > 0 ? `Esta vez solo hay que esperar ${num[n] || n + ' días'}.` : 'Esta vez ya no hay que esperar.') + '</span>';
   const ojo = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('ve')), { root: fin, threshold: .7 });
-  function tiras() { const T_ = $('#tiras'), W = Math.min(380, S.w - 48) - 5, H = 103; if (!T_.children.length) T_.innerHTML = PISTAS.map(() => '<li><svg viewBox="-60 -50 120 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-46 8C-50 -30 -8 -44 22 -37C54 -28 53 16 21 32C-10 45 -52 30 -45 -6C-40 -27 -20 -38 8 -41"/><path d="M-46 8C-50 -30 -8 -44 22 -37C54 -28 53 16 21 32C-10 45 -52 30 -45 -6C-40 -27 -20 -38 8 -41"/></svg></li>').join(''); PISTAS.forEach(([k, x, y, w, an], i) => { const li = T_.children[i], s = Math.max(92 / w, W / an), ox = Math.min(0, Math.max(W - an * s, W / 2 - x * s)), oy = Math.min(0, Math.max(H - (k === 'vega-lejos' ? 560 : 2160) * s, H * .52 - y * s)), r = w * s * .74; li.style.backgroundImage = `url(img/${k}.webp)`; li.style.backgroundSize = `${an * s}px auto`; li.style.backgroundPosition = `${ox}px ${oy}px`; li.firstChild.style.cssText = `width:${r * 2}px;height:${Math.min(r * 1.35, 94)}px;left:${x * s + ox - r}px;top:${y * s + oy - Math.min(r * 1.35, 94) / 2}px`; ojo.observe(li); }); }
+  function tiras() { const T_ = $('#tiras'), W = Math.min(380, S.w - 48) - 5, H = 103; if (!T_.children.length) T_.innerHTML = PISTAS.map(() => '<li><svg viewBox="-60 -50 120 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-46 8C-50 -30 -8 -44 22 -37C54 -28 53 16 21 32C-10 45 -52 30 -45 -6C-40 -27 -20 -38 8 -41"/><path d="M-46 8C-50 -30 -8 -44 22 -37C54 -28 53 16 21 32C-10 45 -52 30 -45 -6C-40 -27 -20 -38 8 -41"/></svg></li>').join(''); PISTAS.forEach(([k, x, y, w, an, al = 2160], i) => { const li = T_.children[i], s = Math.max(92 / w, W / an), ox = Math.min(0, Math.max(W - an * s, W / 2 - x * s)), oy = Math.min(0, Math.max(H - al * s, H * .52 - y * s)), r = w * s * .74; li.style.backgroundImage = `url(img/${k}.webp)`; li.style.backgroundSize = `${an * s}px auto`; li.style.backgroundPosition = `${ox}px ${oy}px`; li.firstChild.style.cssText = `width:${r * 2}px;height:${Math.min(r * 1.35, 94)}px;left:${x * s + ox - r}px;top:${y * s + oy - Math.min(r * 1.35, 94) / 2}px`; ojo.observe(li); }); }
   tiras(); $('#otra').onclick = () => { memoria.paso = 0; location.reload(); };
 }
 
 (async () => {
   Escenario.arranca(); let i = Math.min(7, memoria.paso);
   try {
-    if (!i) { Escenario.carga('papel').catch(() => {}); await Escenario.carga('pradera'); await portada(); Escenario.carga('noche').catch(() => {}); await desenvuelve('La de fuera va de regalo. Baja el dedo y rásgala.', 'noche'); Escenario.olvida('pradera'); i = 1; }
-    else { const f = i < 6 ? CAPAS[i - 1].fondo : 'vejer'; await Escenario.carga(f); S.a = f; S.hielo = i === 6 ? 1 : 0; Aire.ambiente(i === 6 ? 'hielo' : f); }
+    const letra = letraLista();
+    if (!i) { const papel = Escenario.carga('papel').catch(() => {}); await Escenario.carga('pradera'); S.a = 'pradera'; await letra; await papel; await portada(); Escenario.carga('noche').catch(() => {}); await desenvuelve('La de fuera va de regalo.\nBaja el dedo y rásgala.', 'noche'); Escenario.olvida('pradera'); i = 1; }
+    else { const f = i < 6 ? CAPAS[i - 1].fondo : 'vejer'; await Escenario.carga(f); S.a = f; S.hielo = i === 6 ? 1 : 0; Aire.ambiente(i === 6 ? 'hielo' : f); await letra; }
     for (; i <= 5; i++) { memoria.paso = i; await capa(i - 1); }
     if (i === 6) { memoria.paso = 6; await rasca(); }
     memoria.paso = 7; final();

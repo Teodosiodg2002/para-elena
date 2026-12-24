@@ -1,8 +1,9 @@
 // Lo que lleva el viento: pétalos, hojas, luciérnagas, pájaros, farolillos y la medusa que hace de guía.
 const Aire = (() => {
-  const c = document.getElementById('aire'), x = c.getContext('2d'), S = Escenario.S, R = Math.random, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const c = document.getElementById('aire'), x = c.getContext('2d'), cg = document.getElementById('guia'), xg = cg.getContext('2d'), LG = 200, S = Escenario.S, R = Math.random, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W = 1, H = 1, motas = [], amb = null, pajaros = null, estrella = null, suben = [], dib = [];
-  const mide = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = S.w; H = S.h; if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); } x.setTransform(d, 0, 0, d, 0, 0); x.lineJoin = x.lineCap = 'round'; };
+  { const d = Math.min(devicePixelRatio || 1, 2); cg.width = cg.height = LG * d; xg.scale(d, d); xg.lineJoin = xg.lineCap = 'round'; }
+  const lienzo = x, mide = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = S.w; H = S.h; if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); } x.setTransform(d, 0, 0, d, 0, 0); x.lineJoin = x.lineCap = 'round'; };
   const sprite = (w, h, f) => { const k = document.createElement('canvas'); k.width = w * 2; k.height = h * 2; const q = k.getContext('2d'); q.scale(2, 2); q.translate(w / 2, h / 2); q.lineJoin = q.lineCap = 'round'; f(q); k.w = w; k.h = h; return k; };
   const petalo = (a, b) => sprite(16, 26, q => { q.fillStyle = a; q.beginPath(); q.moveTo(0, 12); q.quadraticCurveTo(-9, -1, 0, -12); q.quadraticCurveTo(9, -1, 0, 12); q.fill(); q.fillStyle = b; q.beginPath(); q.moveTo(0, 12); q.quadraticCurveTo(2, 0, 0, -12); q.quadraticCurveTo(9, -1, 0, 12); q.fill(); });
   const halo = (r, col, n) => sprite(r * 2, r * 2, q => { const g = q.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, '#fff'); g.addColorStop(n, col); g.addColorStop(1, col.slice(0, 7) + '00'); q.fillStyle = g; q.fillRect(-r, -r, r * 2, r * 2); });
@@ -17,7 +18,7 @@ const Aire = (() => {
   const TINTAS = ['#d9b0ff', '#ffb3d9', '#b9b4ff', '#ffd2a8'];
   function medusas(n) { for (let i = 0; i < (quieto ? n / 2 : n); i++) suben.push({ k: 'medusa', x: R() * W, y: H * (.52 + .6 * R()), v: 9 + R() * 15, f: R() * 6, z: .2 + R() ** 2 * .5, a: 0, d: R() * 5, col: TINTAS[i % 4], sin: true }); }
 
-  function medusa(m, t) { // m: x, y, s, vx, f, animo, luz
+  function medusa(m, t, x = lienzo) { // m: x, y, s, vx, f, animo, luz
     const p = Math.sin(t * 2.4 + m.f), s = m.s, col = m.col || '#c79bf2', simple = m.simple; x.save(); x.globalAlpha *= m.a ?? 1; x.translate(m.x, m.y);
     const lz = m.luz ?? .5; if (lz) { const r = 78 * s, g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(236,205,255,${.55 * lz})`); g.addColorStop(1, 'rgba(236,205,255,0)'); x.fillStyle = g; x.fillRect(-r, -r, r * 2, r * 2); }
     x.rotate(Math.max(-.45, Math.min(.45, (m.vx || 0) * .0035))); x.scale(s, s);
@@ -34,6 +35,8 @@ const Aire = (() => {
   const M = { x: 0, y: 0, vx: 0, vy: 0, s: .8, f: 0, a: 0, luz: .5, animo: 'normal', tx: .8, ty: .4, ts: .8, ve: false, modo: 'normal', t0: 0 };
   const guia = { ve(a, b, s = .8, animo = 'normal') { Object.assign(M, { tx: a, ty: b, ts: s, animo, modo: 'normal' }); if (!M.ve) { M.ve = true; M.x = W * (a > .5 ? 1.2 : -.2); M.y = H * b; } }, oculta() { M.ve = false; }, animo(a) { M.animo = a; }, luz(v) { M.luz = v; }, empuja(a, b) { M.vx += a; M.vy += b; }, rasga() { M.modo = 'rasga'; M.t0 = S.t; M.ve = true; M.ts = .72; M.animo = 'feliz'; }, frota() { M.modo = 'frota'; M.t0 = S.t; M.ve = true; M.ts = .72; M.animo = 'feliz'; } };
 
+  const pintaGuia = t => { cg.style.transform = `translate3d(${(M.x - LG / 2).toFixed(1)}px, ${(M.y - LG / 2).toFixed(1)}px, 0)`; xg.clearRect(0, 0, LG, LG); medusa({ ...M, x: LG / 2, y: LG / 2 }, t, xg); };
+
   Escenario.alPintar.add((dt, t) => {
     mide(); x.clearRect(0, 0, W, H); const ven = 1 + S.viento * 7;
     if (pajaros) { x.strokeStyle = pajaros; x.lineWidth = 1.7; const bx = (t * 17) % (W + 260) - 130; for (let i = 0; i < 6; i++) { const px = bx - i * 17 + (i % 2) * 5, py = H * .335 + (i % 2 ? 1 : -1) * i * 5 + Math.sin(t * .6 + i) * 5, a = Math.sin(t * 7 + i * 1.3) * 3.4; x.beginPath(); x.moveTo(px - 7, py - 2 - a); x.quadraticCurveTo(px - 3, py - 4 + a * .3, px, py); x.quadraticCurveTo(px + 3, py - 4 + a * .3, px + 7, py - 2 - a); x.stroke(); } }
@@ -49,8 +52,8 @@ const Aire = (() => {
       const w = s.w * m.z, h = s.h * m.z; x.save(); x.globalAlpha = al; x.translate(m.x, m.y); if (m.t !== 'luz' && m.t !== 'mota') { x.rotate(m.g); x.scale(1, .35 + .65 * Math.abs(Math.cos(t * 1.9 + m.f))); } x.drawImage(s, -w / 2, -h / 2, w, h); x.restore();
     }
     let tx = M.tx * W + Math.sin(t * .8) * 7, ty = M.ty * H + Math.sin(t * 1.25) * 8;
-    if (M.modo === 'rasga' && M.ve) { const q = ((t - M.t0) % 2.9) / 2.9, k = Math.min(1, q / .72), e = k * k * (3 - 2 * k); tx = W * (.5 + Math.sin(k * 7) * .035); ty = H * (.08 + .60 * e); x.fillStyle = '#fffdf2'; for (let i = 0; i < 26; i++) { const p = i / 26; if (p > e) break; x.globalAlpha = .9 * Math.min(1, (e - p) * 9) * (1 - Math.max(0, (q - .78) / .22)); x.beginPath(); x.arc(W * (.5 + Math.sin(p * 7) * .035), H * (.08 + .60 * p), 2.7, 0, 7); x.fill(); } x.globalAlpha = 1; if (q < .02) { M.x = tx; M.y = ty; M.a = 0; } M.x = tx; M.y = ty; M.vx = 0; M.a += ((q > .82 ? 0 : 1) - M.a) * Math.min(1, dt * 9); M.s += (M.ts - M.s) * Math.min(1, dt * 5); medusa(M, t); }
-    else { if (M.modo === 'frota') { tx = W * (.5 + .26 * Math.sin((t - M.t0) * 3.1)); ty = H * (.56 + .05 * Math.sin((t - M.t0) * 1.3)); } if (!M.ve) { ty = -H * .2; } M.vx += ((tx - M.x) * 9 - M.vx * 4.2) * dt; M.vy += ((ty - M.y) * 9 - M.vy * 4.2) * dt; M.x += M.vx * dt; M.y += M.vy * dt; M.s += (M.ts - M.s) * Math.min(1, dt * 3); M.a = Math.min(1, M.a + dt * 2); if (M.y > -80) medusa(M, t); }
+    if (M.modo === 'rasga' && M.ve) { const q = ((t - M.t0) % 2.9) / 2.9, k = Math.min(1, q / .72), e = k * k * (3 - 2 * k); tx = W * (.5 + Math.sin(k * 7) * .035); ty = H * (.08 + .60 * e); x.fillStyle = '#fffdf2'; for (let i = 0; i < 26; i++) { const p = i / 26; if (p > e) break; x.globalAlpha = .9 * Math.min(1, (e - p) * 9) * (1 - Math.max(0, (q - .78) / .22)); x.beginPath(); x.arc(W * (.5 + Math.sin(p * 7) * .035), H * (.08 + .60 * p), 2.7, 0, 7); x.fill(); } x.globalAlpha = 1; if (q < .02) { M.x = tx; M.y = ty; M.a = 0; } M.x = tx; M.y = ty; M.vx = 0; M.a += ((q > .82 ? 0 : 1) - M.a) * Math.min(1, dt * 9); M.s += (M.ts - M.s) * Math.min(1, dt * 5); pintaGuia(t); }
+    else { if (M.modo === 'frota') { tx = W * (.5 + .26 * Math.sin((t - M.t0) * 3.1)); ty = H * (.56 + .05 * Math.sin((t - M.t0) * 1.3)); } if (!M.ve) { ty = -H * .2; } M.vx += ((tx - M.x) * 9 - M.vx * 4.2) * dt; M.vy += ((ty - M.y) * 9 - M.vy * 4.2) * dt; M.x += M.vx * dt; M.y += M.vy * dt; M.s += (M.ts - M.s) * Math.min(1, dt * 3); M.a = Math.min(1, M.a + dt * 2); if (M.y > -110) pintaGuia(t); }
     for (const f of dib) f(x, t, dt);
   });
   return { ambiente, rafaga, lluvia, farolillos, medusas, guia, dibuja: dib, quieto, sopla: v => { S.viento = Math.max(S.viento, quieto ? v * .3 : v); }, get medusa() { return M; } };

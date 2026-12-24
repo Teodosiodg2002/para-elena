@@ -19,6 +19,7 @@
 <body>
 <main id="escenario">
   <canvas id="cuadro" aria-hidden="true"></canvas>
+  <canvas id="aire" aria-hidden="true"></canvas>
   <div id="tablero"></div>
   <header id="cabecera" hidden>
     <ol id="capas"></ol>
@@ -29,9 +30,11 @@
     <h1 id="titulo" class="letrero"></h1>
     <button id="regalo" type="button" aria-label="Abrir el regalo"></button>
     <div class="etiqueta">
+      <svg class="forma" aria-hidden="true"></svg>
       <p class="para">Para Elena</p>
       <p class="de">de Teo</p>
-      <p class="cuento">Cinco capas de papel. Sí, es sobreembalaje, luego lo hablamos. Cada respuesta buena te deja rasgar una.</p>
+      <p class="cuento">Cinco capas de papel.<br>Sí, es sobreembalaje,<br>luego lo hablamos.</p>
+      <p class="cuento">Cada respuesta buena te deja rasgar una.</p>
       <button id="empezar" class="boton" type="button">Empezar</button>
     </div>
   </section>
@@ -45,14 +48,15 @@
     </section>
     <section>
       <p>Dile a Teo esta palabra y te dará el pase.</p>
-      <p class="billete"><b>#VEJER2027</b></p>
-      <p>Dentro viene el equipaje. Añade crema para los dos y antihistamínicos para ti.</p>
+      <p class="billete"><b>#VEJER202<span class="siete">7</span></b></p>
+      <p>Dentro viene el equipaje.<br>Añade crema para los dos y antihistamínicos para ti.</p>
     </section>
     <section>
       <h3>¿Te habías fijado?</h3>
       <p>Vejer estaba en todas las capas.</p>
       <ol id="tiras"></ol>
-      <p>Como nosotros: años antes de conocernos ya me habías invitado a una cerveza. Solo faltaba que fuera el momento.</p>
+      <p>Como nosotros: años antes de conocernos ya me habías invitado a una cerveza.</p>
+      <p>Solo faltaba que fuera el momento.</p>
     </section>
     <section class="despedida">
       <p id="cuenta"></p>
@@ -63,7 +67,7 @@
   </div>
   <p id="sub" role="status"></p>
   <div id="dedo" role="button" tabindex="0" hidden></div>
-  <canvas id="aire" aria-hidden="true"></canvas>
+  <canvas id="guia" aria-hidden="true"></canvas>
 </main>
 <noscript>Este regalo necesita JavaScript para abrirse.</noscript>
 <script src="dibujos.js"></script>
