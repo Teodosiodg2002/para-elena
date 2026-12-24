@@ -56,5 +56,5 @@ const Aire = (() => {
     else { if (M.modo === 'frota') { tx = W * (.5 + .26 * Math.sin((t - M.t0) * 3.1)); ty = H * (.56 + .05 * Math.sin((t - M.t0) * 1.3)); } if (!M.ve) { ty = -H * .2; } M.vx += ((tx - M.x) * 9 - M.vx * 4.2) * dt; M.vy += ((ty - M.y) * 9 - M.vy * 4.2) * dt; M.x += M.vx * dt; M.y += M.vy * dt; M.s += (M.ts - M.s) * Math.min(1, dt * 3); M.a = Math.min(1, M.a + dt * 2); if (M.y > -110) pintaGuia(t); }
     for (const f of dib) f(x, t, dt);
   });
-  return { ambiente, rafaga, lluvia, farolillos, medusas, guia, dibuja: dib, quieto, sopla: v => { S.viento = Math.max(S.viento, quieto ? v * .3 : v); }, get medusa() { return M; } };
+  return { ambiente, rafaga, lluvia, farolillos, medusas, guia, dibuja: dib, quieto, sopla: v => { S.viento = Math.max(S.viento, quieto ? v * .3 : v); Sonido.viento(v); }, get medusa() { return M; } };
 })();
