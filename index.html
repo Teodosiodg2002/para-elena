@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para Elena</title>
+<meta name="description" content="Este regalo se abre acertando.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1a66bd">
+<meta property="og:title" content="Para Elena">
+<meta property="og:description" content="Este regalo se abre acertando.">
+<meta property="og:image" content="https://teodosiodg2002.github.io/para-elena/img/portada.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='12' width='26' height='17' rx='2' fill='%23c9303a'/%3E%3Cpath d='M13 8h6v21h-6zM16 10Q6 0 5 7t11 4Q26 14 27 7T16 10' fill='%233f9a5c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Potta+One&display=swap">
+<link rel="preload" as="image" href="img/pradera.webp">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="escenario">
+  <canvas id="cuadro" aria-hidden="true"></canvas>
+  <div id="tablero"></div>
+  <header id="cabecera" hidden>
+    <ol id="capas"></ol>
+    <h2 id="pregunta" class="letrero"></h2>
+    <p id="ayuda"></p>
+  </header>
+  <section id="portada" hidden>
+    <h1 id="titulo" class="letrero"></h1>
+    <button id="regalo" type="button" aria-label="Abrir el regalo"></button>
+    <div class="etiqueta">
+      <p class="para">Para Elena</p>
+      <p class="de">de Teo</p>
+      <p class="cuento">Cinco capas de papel. Sí, es sobreembalaje, luego lo hablamos. Cada respuesta buena te deja rasgar una.</p>
+      <button id="empezar" class="boton" type="button">Empezar</button>
+    </div>
+  </section>
+  <p id="rotulo" class="letrero"></p>
+  <div id="velo"></div>
+  <div id="fin" hidden>
+    <section class="cartel">
+      <h2 id="destino" class="letrero"></h2>
+      <p class="fechas">Del 2 al 4 de enero.<br>Dos noches, tú y yo.</p>
+      <p class="baja">Sigue bajando</p>
+    </section>
+    <section>
+      <p>Dile a Teo esta palabra y te dará el pase.</p>
+      <p class="billete"><b>#VEJER2027</b></p>
+      <p>Dentro viene el equipaje. Añade crema para los dos y antihistamínicos para ti.</p>
+    </section>
+    <section>
+      <h3>¿Te habías fijado?</h3>
+      <p>Vejer estaba en todas las capas.</p>
+      <ol id="tiras"></ol>
+      <p>Como nosotros: años antes de conocernos ya me habías invitado a una cerveza. Solo faltaba que fuera el momento.</p>
+    </section>
+    <section class="despedida">
+      <p id="cuenta"></p>
+      <h3>Feliz Navidad, Elena</h3>
+      <p class="firma">Teo</p>
+      <button id="otra" class="boton" type="button">Volver a envolverlo</button>
+    </section>
+  </div>
+  <p id="sub" role="status"></p>
+  <div id="dedo" role="button" tabindex="0" hidden></div>
+  <canvas id="aire" aria-hidden="true"></canvas>
+</main>
+<noscript>Este regalo necesita JavaScript para abrirse.</noscript>
+<script src="dibujos.js"></script>
+<script src="escenario.js"></script>
+<script src="aire.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
